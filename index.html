@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #d4a574 0%, #c9b1a0 50%, #b8a894 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #3e2723;
+        }
+
+        .container {
+            background: #f5f1ed;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            max-width: 1300px;
+            width: 100%;
+            padding: 20px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #6d4c41;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #8d6e63;
+            font-size: 1.1em;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: #ede7df;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #d7ccc8;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: #a1887f;
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #8d6e63;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            color: #6d4c41;
+            font-weight: 700;
+        }
+
+        .timer {
+            font-size: 3em;
+            font-weight: 800;
+            color: #8d6e63;
+        }
+
+        .text-display {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #a1887f;
+            min-height: 100px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            word-wrap: break-word;
+            cursor: text;
+        }
+
+        .text-display:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(161, 136, 127, 0.2);
+        }
+
+        .char {
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        .char.correct {
+            color: #7cb342;
+            font-weight: 600;
+        }
+
+        .char.incorrect {
+            color: #ef5350;
+            background-color: #ffebee;
+            border-radius: 3px;
+        }
+
+        .char.active {
+            background-color: #fff9c4;
+            border-radius: 3px;
+        }
+
+        .keyboard {
+            background: linear-gradient(135deg, #ede7df, #e8ddd4);
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 1070px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            border: 2px solid #d7ccc8;
+        }
+
+        .keyboard-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .keyboard-row.row1 {
+            margin-left: 0;
+        }
+
+        .keyboard-row.row2 {
+            margin-left: 30px;
+        }
+
+        .keyboard-row.row3 {
+            margin-left: 60px;
+        }
+
+        .key {
+            background: linear-gradient(135deg, #f5f1ed, #ede7df);
+            border: 2px solid #bcaaa4;
+            border-radius: 10px;
+            padding: 16px 12px;
+            min-width: 45px;
+            text-align: center;
+            font-size: 0.95em;
+            font-weight: 700;
+            color: #5d4037;
+            cursor: default;
+            transition: all 0.1s ease;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .key.active {
+            background: #a1887f;
+            color: white;
+            border-color: #795548;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform: scale(0.95);
+        }
+
+        .key.space-key {
+            flex: 1 1 100%;
+            max-width: 400px;
+            min-width: 270px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(141, 110, 99, 0.3);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(141, 110, 99, 0.4);
+        }
+
+        .btn-start:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #a1887f 0%, #8d6e63 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(161, 136, 127, 0.3);
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(161, 136, 127, 0.4);
+        }
+
+        .results-container {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 500px;
+            background: linear-gradient(135deg, #f5f1ed 0%, #ede7df 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #a1887f;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            animation: popupIn 0.4s ease-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popupIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .results-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .results-overlay.active {
+            display: block;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .rating {
+            font-size: 1.2em;
+            margin: 15px 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .rating.excellent {
+            color: #7cb342;
+        }
+
+        .rating.good {
+            color: #689f38;
+        }
+
+        .rating.average {
+            color: #f9a825;
+        }
+
+        .rating.poor {
+            color: #ef5350;
+        }
+
+        .score-value {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #8d6e63, #a1887f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-field {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            z-index: -1;
+            border: none;
+            background: transparent;
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .text-display {
+                font-size: 1em;
+                padding: 15px;
+                min-height: 80px;
+            }
+
+            .stat-value {
+                font-size: 1.5em;
+            }
+
+            .timer {
+                font-size: 2em;
+            }
+
+            .keyboard {
+                gap: 6px;
+            }
+
+            .key {
+                padding: 8px 4px;
+                font-size: 0.7em;
+            }
+
+            button {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.4em;
+            }
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .text-display {
+                font-size: 0.95em;
+                padding: 12px;
+                min-height: 70px;
+            }
+
+            .stat-box {
+                padding: 15px;
+            }
+
+            .stat-value {
+                font-size: 1.3em;
+            }
+
+            .score-value {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⌨️ Typing Speed Test</h1>
+            <p class="subtitle">Measure your typing speed and accuracy</p>
+        </header>
+
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-label">Timer</div>
+                <div class="stat-value timer" id="timer">60</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">WPM</div>
+                <div class="stat-value" id="wpm">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value" id="accuracy">0%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Characters</div>
+                <div class="stat-value" id="charCount">0/0</div>
+            </div>
+        </div>
+
+        <div class="text-display" id="textDisplay"></div>
+
+        <div class="keyboard" id="keyboard"></div>
+
+        <div class="controls">
+            <button class="btn-start" id="startBtn" onclick="startTest()">Start Test</button>
+            <button class="btn-restart" id="restartBtn" onclick="restartTest()" style="display: none;">Restart</button>
+        </div>
+
+        <div class="results-container" id="results">
+            <h2 style="color: #6d4c41; margin-bottom: 10px;">Test Complete!</h2>
+            <div class="score-value" id="scoreValue">0</div>
+            <div class="rating" id="ratingText"></div>
+            <p style="color: #8d6e63; margin-top: 20px; font-size: 0.95em;">
+                Your typing speed: <strong id="finalWPM">0</strong> WPM | 
+                Accuracy: <strong id="finalAccuracy">0</strong>%
+            </p>
+        </div>
+    </div>
+
+    <div class="results-overlay" id="resultsOverlay"></div>
+    
+    <input type="text" id="hiddenInput" class="input-field">
+
+    <script>
+        const englishWords = [
+    "morning", "cloud", "system", "bridge", "bottle", "keyboard", "window", "simple", "market", "summer",
+    "ticket", "kitchen", "river", "purple", "useful", "garden", "dinner", "people", "future", "coffee",
+    "active", "school", "button", "orange", "yellow", "player", "street", "number", "energy", "silver",
+    "hammer", "window", "planet", "pencil", "travel", "office", "doctor", "friend", "beauty", "moment",
+    "strong", "laptop", "screen", "family", "camera", "danger", "listen", "behind", "around", "inside",
+    "bright", "worker", "animal", "bottle", "custom", "father", "mother", "sister", "winter", "spring",
+    "guitar", "honest", "island", "jacket", "letter", "memory", "nature", "person", "rabbit", "shadow",
+    "theory", "update", "valley", "weather", "yellow", "zebras", "action", "banana", "castle", "degree",
+    "effort", "forest", "growth", "height", "impact", "jungle", "knight", "lesson", "manner", "notice",
+    "object", "parent", "quartz", "reason", "season", "target", "unique", "volume", "wealth", "yearly",
+    "across", "basket", "center", "double", "engine", "finish", "gentle", "health", "income", "junior",
+    "keeper", "lovely", "middle", "normal", "online", "pocket", "really", "silent", "travel", "urgent",
+    "visual", "weekly", "accent", "border", "canvas", "desert", "expert", "flight", "global", "hidden",
+    "ignore", "joyful", "killer", "liquid", "modern", "nearby", "output", "proper", "random", "safety",
+    "talent", "unless", "vessel", "wisdom", "artist", "beyond", "choice", "direct", "entire", "figure",
+    "guilty", "hungry", "inside", "joking", "ladder", "museum", "narrow", "others", "police", "record",
+    "search", "though", "useful", "vividly", "writer", "almost", "bought", "change", "during", "enough",
+    "follow", "ground", "happen", "itself", "joined", "killed", "looked", "matter", "needed", "opened",
+    "pushed", "rather", "second", "turned", "useful", "voice", "within", "young", "answer", "broken",
+    "course", "detail", "easily", "filled", "govern", "higher", "island", "judged", "killed", "lights",
+    "manage", "notice", "office", "points", "return", "sounds", "things", "united", "values", "weight",
+    "accept", "better", "common", "design", "expect", "former", "groups", "health", "indeed", "joined",
+    "leaves", "making", "nature", "others", "public", "recent", "series", "things", "unlike", "values",
+    "within", "across", "become", "called", "during", "either", "follow", "giving", "houses", "import",
+    "itself", "keep", "living", "mainly", "number", "others", "people", "really", "should", "though",
+    "under", "very", "water", "years", "again", "before", "could", "didnt", "every", "first", "great",
+    "house", "important", "just", "know", "little", "must", "never", "often", "place", "quite", "right",
+    "small", "their", "until", "very", "where", "about", "been", "come", "down", "even", "from", "get",
+    "have", "into", "just", "like", "made", "now", "only", "part", "said", "some", "than", "upon",
+    "very", "with", "your", "always", "because", "can", "day", "each", "find", "give", "how", "if",
+    "jump", "keep", "long", "many", "now", "over", "put", "read", "show", "tell", "us", "very",
+    "work", "year"
+];
+        let currentText = "";
+        let testStarted = false;
+        let testActive = false;
+        let timeRemaining = 60;
+        let charIndex = 0;
+        let correctChars = 0;
+        let timerInterval = null;
+
+        const textDisplay = document.getElementById("textDisplay");
+        const timerDisplay = document.getElementById("timer");
+        const wpmDisplay = document.getElementById("wpm");
+        const accuracyDisplay = document.getElementById("accuracy");
+        const charCountDisplay = document.getElementById("charCount");
+        const hiddenInput = document.getElementById("hiddenInput");
+        const startBtn = document.getElementById("startBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const results = document.getElementById("results");
+        const keyboard = document.getElementById("keyboard");
+        const resultsOverlay = document.getElementById("resultsOverlay");
+
+        // Close results modal when clicking overlay
+        resultsOverlay.addEventListener('click', () => {
+            resultsOverlay.classList.remove("active");
+            results.classList.remove("active");
+        });
+
+        // Initialize keyboard
+        function initKeyboard() {
+            const keyboardLayout = [
+                ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+                ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+                ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+                ['SPACE']
+            ];
+
+            keyboard.innerHTML = '';
+            keyboardLayout.forEach((row, rowIndex) => {
+                const rowElement = document.createElement('div');
+                rowElement.className = `keyboard-row row${rowIndex + 1}`;
+                
+                row.forEach(keyLabel => {
+                    const keyElement = document.createElement('div');
+                    keyElement.className = 'key';
+                    keyElement.id = `key-${keyLabel}`;
+                    if (keyLabel === 'SPACE') {
+                        keyElement.textContent = '␣';
+                        keyElement.classList.add('space-key');
+                    } else {
+                        keyElement.textContent = keyLabel;
+                    }
+                    rowElement.appendChild(keyElement);
+                });
+                
+                keyboard.appendChild(rowElement);
+            });
+        }
+
+        function selectRandomText() {
+            const wordCount = 38 + Math.floor(Math.random() * 51); // 250-300 words
+            let randomText = [];
+            
+            for (let i = 0; i < wordCount; i++) {
+                const randomWord = englishWords[Math.floor(Math.random() * englishWords.length)];
+                randomText.push(randomWord);
+            }
+            
+            return randomText.join(' ');
+        }
+
+        function displayText() {
+            currentText = selectRandomText();
+            textDisplay.innerHTML = '';
+            currentText.split('').forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'char';
+                span.textContent = char;
+                span.id = `char-${index}`;
+                textDisplay.appendChild(span);
+            });
+        }
+
+        function startTest() {
+            testStarted = true;
+            testActive = true;
+            charIndex = 0;
+            correctChars = 0;
+            timeRemaining = 60;
+
+            displayText();
+            startBtn.disabled = true;
+            hiddenInput.focus();
+
+            timerInterval = setInterval(updateTimer, 1000);
+            updateStats();
+
+            playSound('start');
+        }
+
+        function updateTimer() {
+            timeRemaining--;
+            timerDisplay.textContent = timeRemaining;
+
+            if (timeRemaining <= 10) {
+                timerDisplay.style.color = '#ef5350';
+            }
+
+            if (timeRemaining <= 0) {
+                endTest();
+            }
+        }
+
+        function updateStats() {
+            if (!testActive) return;
+
+            const wpm = Math.round((charIndex / 5) * (60 / (60 - timeRemaining)) * 10) / 10;
+            const accuracy = charIndex === 0 ? 0 : Math.round((correctChars / charIndex) * 100);
+
+            wpmDisplay.textContent = isNaN(wpm) ? 0 : wpm;
+            accuracyDisplay.textContent = accuracy + '%';
+            charCountDisplay.textContent = `${charIndex}/${currentText.length}`;
+        }
+
+        function endTest() {
+            testActive = false;
+            clearInterval(timerInterval);
+            startBtn.disabled = false;
+            startBtn.style.display = 'none';
+            restartBtn.style.display = 'inline-block';
+            hiddenInput.blur();
+
+            const finalWPM = Math.round((charIndex / 5) * (60 / (60 - timeRemaining + 1)) * 10) / 10;
+            const finalAccuracy = charIndex === 0 ? 0 : Math.round((correctChars / charIndex) * 100);
+            const score = Math.max(0, Math.round(finalWPM * (finalAccuracy / 100)));
+
+            displayResults(score, finalWPM, finalAccuracy);
+            playSound('end');
+        }
+
+        function displayResults(score, wpm, accuracy) {
+            const scoreValue = document.getElementById("scoreValue");
+            const ratingText = document.getElementById("ratingText");
+            const finalWPM = document.getElementById("finalWPM");
+            const finalAccuracy = document.getElementById("finalAccuracy");
+
+            scoreValue.textContent = score;
+            finalWPM.textContent = wpm;
+            finalAccuracy.textContent = accuracy;
+
+            let rating = "";
+            let ratingClass = "";
+
+            if (wpm >= 80 && accuracy >= 95) {
+                rating = "🌟 Excellent! You're a typing master!";
+                ratingClass = "excellent";
+            } else if (wpm >= 60 && accuracy >= 90) {
+                rating = "👍 Great job! Very impressive!";
+                ratingClass = "good";
+            } else if (wpm >= 40 && accuracy >= 85) {
+                rating = "👌 Good effort! Keep practicing!";
+                ratingClass = "average";
+            } else {
+                rating = "💪 Keep practicing to improve!";
+                ratingClass = "poor";
+            }
+
+            ratingText.textContent = rating;
+            ratingText.className = `rating ${ratingClass}`;
+            
+            const overlay = document.getElementById("resultsOverlay");
+            overlay.classList.add("active");
+            results.classList.add("active");
+        }
+
+        function restartTest() {
+            testStarted = false;
+            charIndex = 0;
+            correctChars = 0;
+            timeRemaining = 60;
+            timerDisplay.textContent = "60";
+            timerDisplay.style.color = "#8d6e63";
+            wpmDisplay.textContent = "0";
+            accuracyDisplay.textContent = "0%";
+            charCountDisplay.textContent = "0/0";
+
+            textDisplay.innerHTML = '';
+            
+            const overlay = document.getElementById("resultsOverlay");
+            overlay.classList.remove("active");
+            results.classList.remove("active");
+
+            startBtn.disabled = false;
+            startBtn.style.display = 'inline-block';
+            restartBtn.style.display = 'none';
+
+            // Clear keyboard highlights
+            document.querySelectorAll('.key').forEach(key => {
+                key.classList.remove('active');
+            });
+
+            playSound('restart');
+        }
+
+        hiddenInput.addEventListener('keydown', (e) => {
+            if (!testActive || charIndex >= currentText.length) return;
+
+            const key = e.key.toUpperCase();
+            const keyElement = document.getElementById(`key-${key === ' ' ? 'SPACE' : key}`);
+
+            if (keyElement) {
+                keyElement.classList.add('active');
+                setTimeout(() => keyElement.classList.remove('active'), 100);
+            }
+
+            playSound('type');
+        });
+
+        hiddenInput.addEventListener('input', (e) => {
+            if (!testActive || charIndex >= currentText.length) return;
+
+            const inputChar = e.target.value[e.target.value.length - 1];
+            const expectedChar = currentText[charIndex];
+
+            const charSpan = document.getElementById(`char-${charIndex}`);
+
+            if (inputChar === expectedChar) {
+                charSpan.classList.add('correct');
+                charSpan.classList.remove('active', 'incorrect');
+                correctChars++;
+            } else {
+                charSpan.classList.add('incorrect');
+                charSpan.classList.remove('correct', 'active');
+            }
+
+            charIndex++;
+
+            if (charIndex >= currentText.length) {
+                endTest();
+            } else {
+                const nextCharSpan = document.getElementById(`char-${charIndex}`);
+                nextCharSpan.classList.add('active');
+            }
+
+            e.target.value = '';
+            updateStats();
+        });
+
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                if (type === 'type') {
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.setValueAtTime(0.03, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.005, now + 0.05);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.05);
+                } else if (type === 'start') {
+                    oscillator.frequency.value = 600;
+                    gainNode.gain.setValueAtTime(0.02, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.005, now + 0.1);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.1);
+                } else if (type === 'end') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.setValueAtTime(0.02, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.005, now + 0.15);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.15);
+                } else if (type === 'restart') {
+                    oscillator.frequency.value = 500;
+                    gainNode.gain.setValueAtTime(0.02, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.005, now + 0.08);
+                    oscillator.start(now);
+                    oscillator.stop(now + 0.08);
+                }
+            } catch (e) {
+                // Audio context not available or user hasn't interacted yet
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initKeyboard();
+            displayText();
+            hiddenInput.focus();
+        });
+
+        // Redirect clicks on text display to hidden input
+        textDisplay.addEventListener('click', () => {
+            if (testStarted && testActive) {
+                hiddenInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
